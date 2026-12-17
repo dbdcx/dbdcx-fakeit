@@ -1,0 +1,659 @@
+name: fakeit
+title: Fake Data
+description: >
+  Generates fake data for tests, like the community extension fakeit of DuckDB: names, addresses, emails, companies,
+  internet addresses, payment cards, dates, lorem ipsum and more, with scalar functions such as fakeit_name_full().
+  Every call gives a new value. The values come from the Rust crate fakeit.
+version: 0.0.1
+logo:
+  light_theme: logo.svg
+  dark_theme: logo-dark.svg
+
+functions:
+  - name: fakeit_address_street
+    kind: scalar
+    description: A street address with a number, e.g. 2112 North Pine Street.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_city
+    kind: scalar
+    description: A city.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_state
+    kind: scalar
+    description: A state of the United States, e.g. Ohio.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_state_abr
+    kind: scalar
+    description: The abbreviation of a state of the United States, e.g. OH.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_zip
+    kind: scalar
+    description: A postal code of five digits.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_country
+    kind: scalar
+    description: A country.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_country_abr
+    kind: scalar
+    description: The code of a country, e.g. DE.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_latitude
+    kind: scalar
+    description: "A latitude in degrees, from about -77 to 77: fakeit divides by 1.16."
+    parameters: []
+    returns: double
+
+  - name: fakeit_address_longitude
+    kind: scalar
+    description: "A longitude in degrees, from about -155 to 155: fakeit divides by 1.16."
+    parameters: []
+    returns: double
+
+  - name: fakeit_address_latitude_in_range
+    kind: scalar
+    description: >
+      A latitude between min and max degrees, as fakeit generates it: it can be outside of them. Bounds outside -90 to
+      90 or with min > max give any latitude. Valid bounds less than 1 degree apart are an error, NULL gives NULL.
+    parameters:
+      - name: min
+        type: double
+      - name: max
+        type: double
+    returns: double
+
+  - name: fakeit_address_longitude_in_range
+    kind: scalar
+    description: >
+      A longitude between min and max degrees, as fakeit generates it: it can be outside of them. Bounds outside -180 to
+      180 or with min > max give a latitude, as in fakeit. Valid bounds less than 1 degree apart are an error, NULL
+      gives NULL.
+    parameters:
+      - name: min
+        type: double
+      - name: max
+        type: double
+    returns: double
+
+  - name: fakeit_name_first
+    kind: scalar
+    description: A first name.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_name_last
+    kind: scalar
+    description: A last name.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_name_full
+    kind: scalar
+    description: A first and a last name.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_name_prefix
+    kind: scalar
+    description: A prefix of a name, e.g. Mr. or Dr.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_name_suffix
+    kind: scalar
+    description: A suffix of a name, e.g. Jr. or III.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_contact_email
+    kind: scalar
+    description: An email address in lowercase.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_contact_phone
+    kind: scalar
+    description: A phone number of ten digits.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_contact_phone_formatted
+    kind: scalar
+    description: A phone number with separators, e.g. (555)123-4567.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_company_company
+    kind: scalar
+    description: The name of a company.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_company_company_suffix
+    kind: scalar
+    description: A suffix of a company, e.g. Inc or LLC.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_company_buzzword
+    kind: scalar
+    description: A buzzword of business.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_company_bs
+    kind: scalar
+    description: A phrase of business.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_internet_ipv4_address
+    kind: scalar
+    description: An IPv4 address, each part from 2 to 253.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_internet_ipv6_address
+    kind: scalar
+    description: An IPv6 address in 2001:cafe::/32.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_internet_domain_name
+    kind: scalar
+    description: A domain name.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_internet_domain_suffix
+    kind: scalar
+    description: A top-level domain, e.g. com, without the dot.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_internet_username
+    kind: scalar
+    description: "A user name: a last name and four digits."
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_internet_mac_address
+    kind: scalar
+    description: A MAC address in uppercase hexadecimal.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_internet_http_method
+    kind: scalar
+    description: An HTTP method, e.g. GET.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_uuid_v1
+    kind: scalar
+    description: A UUID of version 1, from the clock and a fixed node.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_uuid_v4
+    kind: scalar
+    description: A random UUID of version 4.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_animal_pet_name
+    kind: scalar
+    description: The name of a pet.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_animal_animal
+    kind: scalar
+    description: An animal.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_animal_farm
+    kind: scalar
+    description: A farm animal.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_animal_cat
+    kind: scalar
+    description: A breed of cats.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_animal_dog
+    kind: scalar
+    description: A breed of dogs.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_beer_name
+    kind: scalar
+    description: The name of a beer.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_beer_style
+    kind: scalar
+    description: A style of beer.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_color_full
+    kind: scalar
+    description: The name of a color.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_color_hex
+    kind: scalar
+    description: "A color as # and six digits: fakeit draws no letters a to f."
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_color_safe
+    kind: scalar
+    description: The name of a web-safe color.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_color_rgb
+    kind: scalar
+    description: A color as text [R, G, B], each from 0 to 254.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_currency_short
+    kind: scalar
+    description: The code of a currency, e.g. USD.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_currency_long
+    kind: scalar
+    description: The name of a currency, e.g. United States Dollar.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_currency_price
+    kind: scalar
+    description: A price as text with two decimals, as fakeit generates it for 0 to 1000.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_month
+    kind: scalar
+    description: A month as text, from 1 to 11.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_day
+    kind: scalar
+    description: A day of the month as text, from 1 to 27.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_week_day
+    kind: scalar
+    description: A day of the week as text, from 0 to 5.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_year
+    kind: scalar
+    description: A year as text, from 1980 to about the last year.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_hour
+    kind: scalar
+    description: An hour as text, from 0 to 22.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_minute
+    kind: scalar
+    description: A minute as text, from 0 to 58.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_second
+    kind: scalar
+    description: A second as text, from 0 to 58.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_nanosecond
+    kind: scalar
+    description: A nanosecond as text, from 0 to 999999998.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_timezone
+    kind: scalar
+    description: The name of a time zone, e.g. Pacific Standard Time.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_timezone_full
+    kind: scalar
+    description: The long name of a time zone, with its offset and cities.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_timezone_abv
+    kind: scalar
+    description: The abbreviation of a time zone, e.g. PST.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_timezone_offset
+    kind: scalar
+    description: The offset of a time zone from UTC in hours, as text, e.g. -8.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_datetime_date
+    kind: scalar
+    description: >
+      A time from 1970 to 2023 as fakeit writes it: DateTime { secs: <seconds since 1970>, nsecs: <nanoseconds> }.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_file_extension
+    kind: scalar
+    description: A file extension, without the dot.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_file_mime_type
+    kind: scalar
+    description: A MIME type, e.g. text/plain.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hacker_phrase
+    kind: scalar
+    description: A phrase of hacker jargon.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hipster_word
+    kind: scalar
+    description: A hipster word.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hipster_sentence
+    kind: scalar
+    description: A sentence of five words.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hipster_paragraph
+    kind: scalar
+    description: Three paragraphs of five sentences of ten words, joined with spaces.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_image_url
+    kind: scalar
+    description: The URL of a placeholder image of 640 by 480 pixels on picsum.photos, always the same.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_job_title
+    kind: scalar
+    description: A job title.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_job_descriptor
+    kind: scalar
+    description: A descriptor of a job, e.g. Senior.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_job_level
+    kind: scalar
+    description: A level of a job.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_language_random
+    kind: scalar
+    description: A language.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_language_abbreviation
+    kind: scalar
+    description: The code of a language, e.g. en.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_language_programming
+    kind: scalar
+    description: A programming language.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_log_level_general
+    kind: scalar
+    description: A log level, e.g. error.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_log_level_syslog
+    kind: scalar
+    description: A severity of syslog.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_log_level_apache
+    kind: scalar
+    description: A log level of Apache.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_password_generate
+    kind: scalar
+    description: "A password of 17 characters: letters in both cases, digits and special characters."
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_payment_credit_card_type
+    kind: scalar
+    description: A type of credit card, e.g. Visa.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_payment_credit_card_number
+    kind: scalar
+    description: A credit card number with the prefix of a card type, for tests.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_payment_credit_card_exp
+    kind: scalar
+    description: An expiration date MM/YY, in one of the next nine years.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_payment_credit_card_cvv
+    kind: scalar
+    description: A card verification code of three digits.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_payment_credit_card_luhn_number
+    kind: scalar
+    description: 15 digits and a check digit after Luhn, which fakeit writes as 10 instead of 0.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_person_ssn
+    kind: scalar
+    description: A social security number of nine digits.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_person_gender
+    kind: scalar
+    description: male or female.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_status_code_simple
+    kind: scalar
+    description: A common HTTP status code.
+    parameters: []
+    returns: bigint
+
+  - name: fakeit_status_code_general
+    kind: scalar
+    description: An HTTP status code.
+    parameters: []
+    returns: bigint
+
+  - name: fakeit_user_agent_chrome
+    kind: scalar
+    description: A user agent of Chrome.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_user_agent_firefox
+    kind: scalar
+    description: A user agent of Firefox.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_user_agent_safari
+    kind: scalar
+    description: A user agent of Safari.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_user_agent_opera
+    kind: scalar
+    description: A user agent of Opera.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_vehicle_vehicle_type
+    kind: scalar
+    description: A type of vehicle.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_vehicle_car_maker
+    kind: scalar
+    description: A maker of cars.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_vehicle_car_model
+    kind: scalar
+    description: A model of car.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_vehicle_fuel
+    kind: scalar
+    description: A fuel of vehicles.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_vehicle_transmission_gear
+    kind: scalar
+    description: A transmission of vehicles, e.g. Manual.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_words_word
+    kind: scalar
+    description: A word of lorem ipsum.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_words_sentence
+    kind: scalar
+    description: A sentence of ten words of lorem ipsum.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_words_paragraph
+    kind: scalar
+    description: Three paragraphs of five sentences of ten words, joined with spaces.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_words_question
+    kind: scalar
+    description: A question of 3 to 9 words.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_words_quote
+    kind: scalar
+    description: A quote of 3 to 9 words in double quotes, then - and a name.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_bool
+    kind: scalar
+    description: "true or false, from a generator of rand: that of fakeit always gives false."
+    parameters: []
+    returns: bool
+
+examples:
+  - title: Generate users
+    description: Creates a table of 1000 users with a name, an email, a phone number and a city.
+    function: fakeit_name_full
+    statements:
+      - |
+        CREATE TABLE users AS
+        SELECT i AS id,
+          fakeit_name_full() AS name,
+          fakeit_contact_email() AS email,
+          fakeit_contact_phone_formatted() AS phone,
+          fakeit_address_city() AS city
+        FROM generate_series(1, 1000) AS t(i)
+
+  - title: Generate log entries
+    description: Creates log entries with an IP address, an HTTP method, a status code and a user agent.
+    function: fakeit_internet_ipv4_address
+    statements:
+      - |
+        SELECT fakeit_internet_ipv4_address() AS ip,
+          fakeit_internet_http_method() AS method,
+          fakeit_status_code_general() AS status,
+          fakeit_user_agent_chrome() AS user_agent
+        FROM generate_series(1, 10000)
+
+  - title: Generate points near the equator
+    description: Generates 50 points with latitudes and longitudes between -20 and 20 degrees.
+    function: fakeit_address_latitude_in_range
+    statements:
+      - |
+        SELECT fakeit_address_latitude_in_range(-20, 20) AS latitude,
+          fakeit_address_longitude_in_range(-20, 20) AS longitude
+        FROM generate_series(1, 50)

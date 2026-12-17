@@ -1,0 +1,68 @@
+load("@dbdcx//bazel:defs.bzl", "clippy_test", "dbdcx_browser_test", "dbdcx_rust", "rustfmt_test")
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+exports_files([
+    "Cargo.lock",
+    "rustfmt.toml",
+])
+
+DEPS = [
+    "@crates//:fakeit",
+    "@crates//:rand",
+    "@crates//:simplerand",
+]
+
+# The extension: fakeit.wasm
+dbdcx_rust(
+    name = "fakeit",
+    srcs = glob(["src/**/*.rs"]),
+    # Not fakeit, the crate that generates the values
+    crate_name = "dbdcx_fakeit",
+    deps = DEPS,
+)
+
+# The compiled extension on dbdcx-driver
+rust_test(
+    name = "values_test",
+    srcs = ["tests/values.rs"],
+    # The functions to test
+    compile_data = ["dbdcx.yaml"],
+    data = [":fakeit"],
+    env = {"FAKEIT_WASM": "$(rootpath :fakeit)"},
+    deps = [
+        "@dbdcx//packages/dbdcx-driver:dbdcx_driver",
+        "@dbdcx//packages/dbdcx-rust:dbdcx",
+    ],
+)
+
+# The extension in browsers: browser_test_chromium, browser_test_firefox and browser_test_webkit
+dbdcx_browser_test(
+    name = "browser_test",
+    srcs = ["tests/browser.mjs"],
+    extension = ":fakeit",
+)
+
+# Not the default `**`, which follows the bazel-* links at the root
+rustfmt_test(srcs = glob([
+    "src/**/*.rs",
+    "tests/**/*.rs",
+]))
+
+# The sources as a native library, only for the unit tests and clippy
+rust_library(
+    name = "fakeit_native",
+    testonly = True,
+    srcs = glob(["src/**/*.rs"]),
+    deps = DEPS + ["@dbdcx//packages/dbdcx-rust:dbdcx"],
+)
+
+rust_test(
+    name = "unit_test",
+    crate = ":fakeit_native",
+)
+
+clippy_test(deps = [
+    ":fakeit_native",
+    ":unit_test",
+    ":values_test",
+])
