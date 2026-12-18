@@ -6,7 +6,7 @@ use std::sync::{Arc, LazyLock};
 
 use dbdcx::arrow_array::cast::AsArray;
 use dbdcx::arrow_array::types::{Float64Type, Int64Type};
-use dbdcx::arrow_array::{Array, ArrayRef, Float64Array, RecordBatch, RecordBatchOptions};
+use dbdcx::arrow_array::{Array, ArrayRef, Float64Array, RecordBatch, RecordBatchOptions, StringArray};
 use dbdcx::arrow_ipc::writer::StreamWriter;
 use dbdcx::arrow_schema::{DataType, Field, Schema};
 use dbdcx_driver::{Argument, Call, Extension, Kind, Result};
@@ -135,7 +135,7 @@ fn every_function_returns_a_value_of_its_type_for_every_row() {
 fn functions_without_arguments_take_none() {
     let input = input(&[("x", Arc::new(Float64Array::from(vec![1.0])))], &[1]);
     let error = call("fakeit_name_full", vec![Argument::Input(input)], 1).unwrap_err();
-    assert!(error.0.contains("fakeit_name_full takes no arguments"), "{}", error.0);
+    assert!(error.0.contains("fakeit_name_full takes 0 arguments"), "{}", error.0);
 }
 
 #[test]
@@ -321,7 +321,8 @@ fn booleans_are_true_and_false() {
 fn coordinates_in_ranges_of_constants() {
     for function in ["fakeit_address_latitude_in_range", "fakeit_address_longitude_in_range"] {
         let input = Argument::Input(input(&[], &[2048, 2048, 904]));
-        let arguments = vec![Argument::Float(-20.0), Argument::Float(20.0), input];
+        // An integer is a double as in SQL
+        let arguments = vec![Argument::Integer(-20), Argument::Float(20.0), input];
         let results = call(function, arguments, 2).unwrap();
         assert_eq!(results.iter().map(|values| values.len()).sum::<usize>(), 5000);
         for values in &results {
@@ -369,8 +370,7 @@ fn coordinates_of_null_bounds_are_null() {
     let results = call("fakeit_address_latitude_in_range", vec![Argument::Input(stream)], 1).unwrap();
     let nulls: Vec<_> = numbers(&results[0]).iter().map(Option::is_none).collect();
     assert_eq!(nulls, [true, true, false]);
-    let null = Argument::Constant(Arc::new(Float64Array::from(vec![None])));
-    let arguments = vec![null, Argument::Float(1.0), Argument::Input(input(&[], &[4]))];
+    let arguments = vec![Argument::Null, Argument::Float(1.0), Argument::Input(input(&[], &[4]))];
     let results = call("fakeit_address_longitude_in_range", arguments, 1).unwrap();
     assert_eq!(results[0].null_count(), 4);
 }
@@ -396,11 +396,26 @@ fn bounds_less_than_one_degree_apart_are_an_error() {
 
 #[test]
 fn bounds_must_be_numbers() {
+    let rejected = |function: &str, arguments: Vec<Argument>, message: &str| {
+        let error = call(function, arguments, 1).unwrap_err().0;
+        assert!(error.contains(message), "{error}");
+    };
+    // Text is no double, as a constant or as a column: the call does not bind
     let arguments = vec![
-        Argument::Text("a".into()),
-        Argument::Float(10.0),
+        Argument::Text("10".into()),
+        Argument::Float(20.0),
         Argument::Input(input(&[], &[1])),
     ];
-    let error = call("fakeit_address_latitude_in_range", arguments, 1).unwrap_err();
-    assert!(error.0.contains("argument 1 must be a number"), "{}", error.0);
+    rejected(
+        "fakeit_address_latitude_in_range",
+        arguments,
+        "argument 1 of fakeit_address_latitude_in_range, min, is Utf8 and not Float64",
+    );
+    let max: ArrayRef = Arc::new(StringArray::from(vec!["20"]));
+    let arguments = vec![Argument::Float(10.0), Argument::Input(input(&[("max", max)], &[1]))];
+    rejected(
+        "fakeit_address_longitude_in_range",
+        arguments,
+        "argument 2 of fakeit_address_longitude_in_range, max, is Utf8 and not Float64",
+    );
 }

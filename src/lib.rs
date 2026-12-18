@@ -39,14 +39,7 @@ pub struct Generated<G> {
 }
 
 impl<G: Generator> ScalarFunction for Generated<G> {
-    async fn describe_call(metadata: &Metadata, _: &HostContext) -> Result<Description, Error> {
-        if metadata
-            .root()
-            .arguments()
-            .is_some_and(|arguments| !arguments.is_empty())
-        {
-            return Err(Error::new(format!("{} takes no arguments", metadata.name())));
-        }
+    async fn describe_call(_: &Metadata, _: &HostContext) -> Result<Description, Error> {
         Description::scalar(G::TYPE)
     }
 
@@ -117,11 +110,8 @@ pub struct InRange<R> {
 }
 
 impl<R: Range> InRange<R> {
+    /// min and max, doubles as the manifest declares them
     fn bounds(metadata: &Metadata) -> Result<[Number; 2], Error> {
-        let count = metadata.root().arguments().map_or(0, |arguments| arguments.len());
-        if count != 2 {
-            return Err(Error::new(format!("{} takes min and max", metadata.name())));
-        }
         Ok([Number::new(metadata, 0)?, Number::new(metadata, 1)?])
     }
 }

@@ -252,7 +252,7 @@ All but two take no arguments. They return a value for every row, never NULL.
 ## Arguments
 
 `fakeit_address_latitude_in_range(min, max)` and `fakeit_address_longitude_in_range(min, max)` take two Doubles,
-constants or columns:
+constants or columns. The host binds the call to them, as SQL does: integers are Doubles, and text is an error.
 
 | Argument | |
 | --- | --- |
@@ -292,8 +292,8 @@ The values cannot be repeated: DuckDB's extension has no seed, and neither has t
 
 ## Differences from DuckDB
 
-- **20 functions are left out.** An extension has at most 100 functions (functions contract of the SDK, Manifest).
-  Those left out are mostly parts of the values of others, or narrow:
+- **20 functions are left out.** The manifest had at most 100 functions when the extension was ported, a limit that
+  the SDK has dropped since. Those left out are mostly parts of the values of others, or narrow:
   - `fakeit_address_street_number`, `fakeit_address_street_prefix`, `fakeit_address_street_name` and
     `fakeit_address_street_suffix`: the parts of `fakeit_address_street()`
   - `fakeit_hacker_abbreviation`, `fakeit_hacker_adjective`, `fakeit_hacker_noun`, `fakeit_hacker_verb` and
@@ -321,10 +321,10 @@ bazel test //...
 
 - `unit_test` tests the random state of evaluators, formats and the bounds.
 - `values_test` runs the compiled extension with `dbdcx-driver`: every function of the manifest for batches without
-  columns, and checks the row counts, the types, the formats of fakeit, that evaluators have different values, and the
-  bounds as constants, columns and NULL.
-- `browser_test_chromium`, `browser_test_firefox` and `browser_test_webkit` load the extension in browsers and ask it
-  for a plan. The test context of the SDK runs only table functions, so they do not evaluate the scalar functions.
+  columns, and checks the row counts, the types, the formats of fakeit, that evaluators have different values, the
+  bounds as constants, columns and NULL, and that bounds of text are rejected.
+- `browser_test_chromium`, `browser_test_firefox` and `browser_test_webkit` run functions with and without arguments
+  in browsers, on rows of arguments, and check what their values look like, the bounds of every row and NULL.
 
 `bazel run @dbdcx//bazel:rustfmt` formats the code.
 
