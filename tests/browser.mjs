@@ -45,6 +45,27 @@ export default ({ scalar, assert, assertEqual }) => {
             }
         });
 
+        it('generates the parts of streets, user agents and beers', async () => {
+            for (const number of await generate('fakeit_address_street_number')) {
+                assert(/^\d{3,5}$/.test(number), number);
+            }
+            for (const token of await generate('fakeit_user_agent_random_platform')) {
+                assert(/^(X11; Linux (i686|x86_64)|Macintosh; .+ Mac OS X 10_[5-8]_\d)$/.test(token), token);
+            }
+            for (const ibu of await generate('fakeit_beer_ibu')) {
+                const [, value] = /^(\d+) IBU$/.exec(ibu) ?? [];
+                assert(value >= 10 && value < 100, ibu);
+            }
+            // From 5 to 19, divided by 1.16
+            for (const blg of await generate('fakeit_beer_blg')) {
+                const value = Number(blg.replace(/°Blg$/, '')) * 1.1645343;
+                assert(blg.endsWith('°Blg') && Math.abs(value - Math.round(value)) < 1e-4, blg);
+                assert(value > 4.5 && value < 19.5, blg);
+            }
+            // The template of DuckDB's extension has no tags that fakeit knows
+            assertEqual([...new Set(await generate('fakeit_generator_generate'))], [' '], 'the generated values');
+        });
+
         it('generates both booleans', async () => {
             const booleans = [...new Set(await generate('fakeit_bool'))].sort();
             assertEqual(booleans, ['false', 'true'], 'the booleans');

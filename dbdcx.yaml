@@ -12,7 +12,31 @@ logo:
 functions:
   - name: fakeit_address_street
     kind: scalar
-    description: A street address with a number, e.g. 2112 North Pine Street.
+    description: A street address of a number, a prefix, a name and a suffix, e.g. 2112 North Pine ville.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_street_number
+    kind: scalar
+    description: The number of a street address, of three to five digits.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_street_prefix
+    kind: scalar
+    description: A prefix of a street, e.g. North or Lake.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_street_name
+    kind: scalar
+    description: The name of a street, e.g. Pine or Creek.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_address_street_suffix
+    kind: scalar
+    description: A suffix of a street in lowercase, e.g. ville or town.
     parameters: []
     returns: varchar
 
@@ -257,6 +281,42 @@ functions:
     parameters: []
     returns: varchar
 
+  - name: fakeit_beer_hop
+    kind: scalar
+    description: A variety of hops.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_beer_yeast
+    kind: scalar
+    description: A yeast of beer.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_beer_malt
+    kind: scalar
+    description: A malt.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_beer_ibu
+    kind: scalar
+    description: The bitterness of a beer, from 10 to 99, e.g. 42 IBU.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_beer_alcohol
+    kind: scalar
+    description: "An alcohol content in percent, from about 1.7 to 7.7: fakeit divides 2 to 9 by 1.16, e.g. 3.4348493 %."
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_beer_blg
+    kind: scalar
+    description: "A gravity in degrees Balling, from about 4.3 to 16.3: fakeit divides 5 to 19 by 1.16, e.g. 12.021973°Blg."
+    parameters: []
+    returns: varchar
+
   - name: fakeit_color_full
     kind: scalar
     description: The name of a color.
@@ -393,6 +453,36 @@ functions:
   - name: fakeit_hacker_phrase
     kind: scalar
     description: A phrase of hacker jargon.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hacker_abbreviation
+    kind: scalar
+    description: An abbreviation of hacker jargon, e.g. TCP.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hacker_adjective
+    kind: scalar
+    description: An adjective of hacker jargon.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hacker_noun
+    kind: scalar
+    description: A noun of hacker jargon.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hacker_verb
+    kind: scalar
+    description: A verb of hacker jargon.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_hacker_ingverb
+    kind: scalar
+    description: A verb of hacker jargon in the -ing form.
     parameters: []
     returns: varchar
 
@@ -558,6 +648,30 @@ functions:
     parameters: []
     returns: varchar
 
+  - name: fakeit_user_agent_random_platform
+    kind: scalar
+    description: "The platform token of Linux or macOS, as fakeit draws it: never Windows, and the same platform for long runs of rows."
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_user_agent_linux_platform_token
+    kind: scalar
+    description: The platform token of Linux in a user agent, e.g. X11; Linux x86_64.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_user_agent_mac_platform_token
+    kind: scalar
+    description: The platform token of macOS in a user agent, e.g. Macintosh; Intel Mac OS X 10_7_3.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_user_agent_windows_platform_token
+    kind: scalar
+    description: The platform token of Windows in a user agent, e.g. Windows NT 6.1.
+    parameters: []
+    returns: varchar
+
   - name: fakeit_vehicle_vehicle_type
     kind: scalar
     description: A type of vehicle.
@@ -615,6 +729,12 @@ functions:
   - name: fakeit_words_quote
     kind: scalar
     description: A quote of 3 to 9 words in double quotes, then - and a name.
+    parameters: []
+    returns: varchar
+
+  - name: fakeit_generator_generate
+    kind: scalar
+    description: "A space: DuckDB's extension gives fakeit the template {firstname} {lastname}, whose tags fakeit does not know and leaves out."
     parameters: []
     returns: varchar
 

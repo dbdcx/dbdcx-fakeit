@@ -105,7 +105,7 @@ fn is_luhn(number: &str) -> bool {
 #[test]
 fn every_function_returns_a_value_of_its_type_for_every_row() {
     let functions = functions();
-    assert_eq!(functions.len(), 100);
+    assert_eq!(functions.len(), 120);
     for (function, returns) in functions {
         if function.ends_with("_in_range") {
             continue;
@@ -295,6 +295,88 @@ fn values_have_the_formats_of_fakeit() {
     }
     for question in strings("fakeit_words_question", 200) {
         assert!(question.ends_with('?'), "{question}");
+    }
+    for number in strings("fakeit_address_street_number", 200) {
+        assert!((3..=5).contains(&number.len()) && digits(&number), "{number}");
+    }
+    // fakeit draws 1 of 1 to 2: always with a prefix
+    for street in strings("fakeit_address_street", 200) {
+        let words: Vec<_> = street.split(' ').collect();
+        assert!(words.len() == 4 && digits(words[0]), "{street}");
+    }
+    let prefixes: HashSet<_> = strings("fakeit_address_street_prefix", 200).into_iter().collect();
+    assert!(prefixes.contains("North") && prefixes.len() <= 7, "{prefixes:?}");
+    for suffix in strings("fakeit_address_street_suffix", 200) {
+        assert!(suffix.bytes().all(|byte| byte.is_ascii_lowercase()), "{suffix}");
+    }
+    for name in strings("fakeit_address_street_name", 200) {
+        assert!(name.starts_with(|c: char| c.is_ascii_uppercase()), "{name}");
+    }
+    for abbreviation in strings("fakeit_hacker_abbreviation", 200) {
+        assert!(
+            !abbreviation.contains(' ') && abbreviation == abbreviation.to_uppercase(),
+            "{abbreviation}"
+        );
+    }
+    for function in ["fakeit_hacker_adjective", "fakeit_hacker_noun", "fakeit_hacker_verb"] {
+        let words: HashSet<_> = strings(function, 200).into_iter().collect();
+        assert!(words.len() > 5, "{function}: {words:?}");
+    }
+    for verb in strings("fakeit_hacker_ingverb", 200) {
+        assert!(verb.split(' ').next().unwrap().ends_with("ing"), "{verb}");
+    }
+    for token in strings("fakeit_user_agent_linux_platform_token", 200) {
+        assert!(
+            ["X11; Linux i686", "X11; Linux x86_64"].contains(&token.as_str()),
+            "{token}"
+        );
+    }
+    let mac = |token: &str| {
+        let (processor, version) = token
+            .strip_prefix("Macintosh; ")
+            .and_then(|token| token.split_once(" Mac OS X 10_"))
+            .expect("a token of macOS");
+        let (minor, patch) = version.split_once('_').expect("10_minor_patch");
+        ["Intel", "PPC", "U; Intel", "U; PPC"].contains(&processor)
+            && (5..9).contains(&minor.parse::<u8>().unwrap())
+            && (0..10).contains(&patch.parse::<u8>().unwrap())
+    };
+    for token in strings("fakeit_user_agent_mac_platform_token", 200) {
+        assert!(mac(&token), "{token}");
+    }
+    for token in strings("fakeit_user_agent_windows_platform_token", 200) {
+        assert!(token.starts_with("Windows "), "{token}");
+    }
+    // fakeit draws 1 or 2 of 1 to 3, never Windows, and the last bit of its generator alternates: the platform of the
+    // next row is mostly the same
+    for token in strings("fakeit_user_agent_random_platform", 200) {
+        assert!(token.starts_with("X11; Linux ") || mac(&token), "{token}");
+    }
+    for ibu in strings("fakeit_beer_ibu", 200) {
+        let value = ibu.strip_suffix(" IBU").expect("IBU");
+        assert!(
+            digits(value) && (10..100).contains(&value.parse::<u8>().unwrap()),
+            "{ibu}"
+        );
+    }
+    // A whole number divided by 1.16
+    for (function, unit, range) in [("fakeit_beer_alcohol", " %", 2..10), ("fakeit_beer_blg", "°Blg", 5..20)] {
+        for value in strings(function, 200) {
+            let number = value.strip_suffix(unit).expect(unit).parse::<f64>().unwrap() * 1.164_534_3;
+            let whole = number.round();
+            assert!(
+                (number - whole).abs() < 1e-4 && range.contains(&(whole as i64)),
+                "{function}: {value}"
+            );
+        }
+    }
+    for function in ["fakeit_beer_hop", "fakeit_beer_yeast", "fakeit_beer_malt"] {
+        let names: HashSet<_> = strings(function, 200).into_iter().collect();
+        assert!(names.len() > 5, "{function}: {names:?}");
+    }
+    // The template of DuckDB's extension has no tags that fakeit knows
+    for value in strings("fakeit_generator_generate", 10) {
+        assert_eq!(value, " ");
     }
     let codes = generate("fakeit_status_code_general", &[500], 1);
     assert!(

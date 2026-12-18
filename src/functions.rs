@@ -34,6 +34,10 @@ macro_rules! generators {
 
 generators! {
     AddressStreet: varchar => fakeit::address::street();
+    AddressStreetNumber: varchar => fakeit::address::street_number();
+    AddressStreetPrefix: varchar => fakeit::address::street_prefix();
+    AddressStreetName: varchar => fakeit::address::street_name();
+    AddressStreetSuffix: varchar => fakeit::address::street_suffix();
     AddressCity: varchar => fakeit::address::city();
     AddressState: varchar => fakeit::address::state();
     AddressStateAbr: varchar => fakeit::address::state_abr();
@@ -70,6 +74,12 @@ generators! {
     AnimalDog: varchar => fakeit::animal::dog();
     BeerName: varchar => fakeit::beer::name();
     BeerStyle: varchar => fakeit::beer::style();
+    BeerHop: varchar => fakeit::beer::hop();
+    BeerYeast: varchar => fakeit::beer::yeast();
+    BeerMalt: varchar => fakeit::beer::malt();
+    BeerIbu: varchar => fakeit::beer::ibu();
+    BeerAlcohol: varchar => fakeit::beer::alcohol();
+    BeerBlg: varchar => fakeit::beer::blg();
     ColorFull: varchar => fakeit::color::full();
     ColorHex: varchar => fakeit::color::hex();
     ColorSafe: varchar => fakeit::color::safe();
@@ -93,6 +103,11 @@ generators! {
     FileExtension: varchar => fakeit::file::extension();
     FileMimeType: varchar => fakeit::file::mime_type();
     HackerPhrase: varchar => fakeit::hacker::phrase();
+    HackerAbbreviation: varchar => fakeit::hacker::abbreviation();
+    HackerAdjective: varchar => fakeit::hacker::adjective();
+    HackerNoun: varchar => fakeit::hacker::noun();
+    HackerVerb: varchar => fakeit::hacker::verb();
+    HackerIngverb: varchar => fakeit::hacker::ingverb();
     HipsterWord: varchar => fakeit::hipster::word();
     HipsterSentence: varchar => fakeit::hipster::sentence(5);
     HipsterParagraph: varchar => fakeit::hipster::paragraph(3, 5, 10, " ".to_owned());
@@ -120,6 +135,10 @@ generators! {
     UserAgentFirefox: varchar => fakeit::user_agent::firefox();
     UserAgentSafari: varchar => fakeit::user_agent::safari();
     UserAgentOpera: varchar => fakeit::user_agent::opera();
+    UserAgentRandomPlatform: varchar => fakeit::user_agent::random_platform();
+    UserAgentLinuxPlatformToken: varchar => fakeit::user_agent::linux_platform_token();
+    UserAgentMacPlatformToken: varchar => fakeit::user_agent::mac_platform_token();
+    UserAgentWindowsPlatformToken: varchar => fakeit::user_agent::windows_platform_token();
     VehicleVehicleType: varchar => fakeit::vehicle::vehicle_type();
     VehicleCarMaker: varchar => fakeit::vehicle::car_maker();
     VehicleCarModel: varchar => fakeit::vehicle::car_model();
@@ -130,6 +149,8 @@ generators! {
     WordsParagraph: varchar => fakeit::words::paragraph(3, 5, 10, " ".to_owned());
     WordsQuestion: varchar => fakeit::words::question();
     WordsQuote: varchar => fakeit::words::quote();
+    // fakeit knows neither tag of DuckDB's template and replaces both with nothing: the value is a space
+    GeneratorGenerate: varchar => fakeit::generator::generate("{firstname} {lastname}".to_owned());
 }
 
 /// As DuckDB's extension writes it: `[R, G, B]`.

@@ -1,4 +1,4 @@
-//! The functions of fakeit, DuckDB's community extension of fake data, as scalar functions: `fakeit_name_full()` and 99
+//! The functions of fakeit, DuckDB's community extension of fake data, as scalar functions: `fakeit_name_full()` and 119
 //! more. The values come from the crate fakeit, as in DuckDB.
 //!
 //! A function without arguments gets batches without columns, whose row count says how many values it returns. Every
@@ -148,6 +148,10 @@ impl<R: Range> ScalarFunction for InRange<R> {
 
 dbdcx::export! {
     scalar "fakeit_address_street" => Generated<AddressStreet>,
+    scalar "fakeit_address_street_number" => Generated<AddressStreetNumber>,
+    scalar "fakeit_address_street_prefix" => Generated<AddressStreetPrefix>,
+    scalar "fakeit_address_street_name" => Generated<AddressStreetName>,
+    scalar "fakeit_address_street_suffix" => Generated<AddressStreetSuffix>,
     scalar "fakeit_address_city" => Generated<AddressCity>,
     scalar "fakeit_address_state" => Generated<AddressState>,
     scalar "fakeit_address_state_abr" => Generated<AddressStateAbr>,
@@ -186,6 +190,12 @@ dbdcx::export! {
     scalar "fakeit_animal_dog" => Generated<AnimalDog>,
     scalar "fakeit_beer_name" => Generated<BeerName>,
     scalar "fakeit_beer_style" => Generated<BeerStyle>,
+    scalar "fakeit_beer_hop" => Generated<BeerHop>,
+    scalar "fakeit_beer_yeast" => Generated<BeerYeast>,
+    scalar "fakeit_beer_malt" => Generated<BeerMalt>,
+    scalar "fakeit_beer_ibu" => Generated<BeerIbu>,
+    scalar "fakeit_beer_alcohol" => Generated<BeerAlcohol>,
+    scalar "fakeit_beer_blg" => Generated<BeerBlg>,
     scalar "fakeit_color_full" => Generated<ColorFull>,
     scalar "fakeit_color_hex" => Generated<ColorHex>,
     scalar "fakeit_color_safe" => Generated<ColorSafe>,
@@ -209,6 +219,11 @@ dbdcx::export! {
     scalar "fakeit_file_extension" => Generated<FileExtension>,
     scalar "fakeit_file_mime_type" => Generated<FileMimeType>,
     scalar "fakeit_hacker_phrase" => Generated<HackerPhrase>,
+    scalar "fakeit_hacker_abbreviation" => Generated<HackerAbbreviation>,
+    scalar "fakeit_hacker_adjective" => Generated<HackerAdjective>,
+    scalar "fakeit_hacker_noun" => Generated<HackerNoun>,
+    scalar "fakeit_hacker_verb" => Generated<HackerVerb>,
+    scalar "fakeit_hacker_ingverb" => Generated<HackerIngverb>,
     scalar "fakeit_hipster_word" => Generated<HipsterWord>,
     scalar "fakeit_hipster_sentence" => Generated<HipsterSentence>,
     scalar "fakeit_hipster_paragraph" => Generated<HipsterParagraph>,
@@ -236,6 +251,10 @@ dbdcx::export! {
     scalar "fakeit_user_agent_firefox" => Generated<UserAgentFirefox>,
     scalar "fakeit_user_agent_safari" => Generated<UserAgentSafari>,
     scalar "fakeit_user_agent_opera" => Generated<UserAgentOpera>,
+    scalar "fakeit_user_agent_random_platform" => Generated<UserAgentRandomPlatform>,
+    scalar "fakeit_user_agent_linux_platform_token" => Generated<UserAgentLinuxPlatformToken>,
+    scalar "fakeit_user_agent_mac_platform_token" => Generated<UserAgentMacPlatformToken>,
+    scalar "fakeit_user_agent_windows_platform_token" => Generated<UserAgentWindowsPlatformToken>,
     scalar "fakeit_vehicle_vehicle_type" => Generated<VehicleVehicleType>,
     scalar "fakeit_vehicle_car_maker" => Generated<VehicleCarMaker>,
     scalar "fakeit_vehicle_car_model" => Generated<VehicleCarModel>,
@@ -246,6 +265,7 @@ dbdcx::export! {
     scalar "fakeit_words_paragraph" => Generated<WordsParagraph>,
     scalar "fakeit_words_question" => Generated<WordsQuestion>,
     scalar "fakeit_words_quote" => Generated<WordsQuote>,
+    scalar "fakeit_generator_generate" => Generated<GeneratorGenerate>,
     scalar "fakeit_bool" => Generated<Bool>,
 }
 

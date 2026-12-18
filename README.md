@@ -9,7 +9,7 @@
 ---
 
 A [dbdcx](https://github.com/dbdcx/dbdc-extension-sdk) extension that generates fake data for tests, a port of the
-DuckDB extension fakeit: 100 scalar functions such as `fakeit_name_full()` and `fakeit_contact_email()`.
+DuckDB extension fakeit: 120 scalar functions such as `fakeit_name_full()` and `fakeit_contact_email()`.
 [More](docs/fakeit.md).
 
 ```sh

@@ -1,7 +1,7 @@
 # fakeit
 
 A [dbdcx](https://github.com/dbdcx/dbdc-extension-sdk) extension that generates fake data for tests, a port of the
-DuckDB community extension [fakeit](https://github.com/tobilg/duckdb-fakeit) by tobilg. It has 100 of its 120
+DuckDB community extension [fakeit](https://github.com/tobilg/duckdb-fakeit) by tobilg. It has all 120 of its
 scalar functions, with the same names, arguments and types, so queries carry over:
 
 ```sql
@@ -23,7 +23,11 @@ All but two take no arguments. They return a value for every row, never NULL.
 
 | Function | Type | |
 | --- | --- | --- |
-| `fakeit_address_street()` | Varchar | A street address with a number, e.g. 2112 North Pine Street. |
+| `fakeit_address_street()` | Varchar | A street address of a number, a prefix, a name and a suffix, e.g. 2112 North Pine ville. |
+| `fakeit_address_street_number()` | Varchar | The number of a street address, of three to five digits. |
+| `fakeit_address_street_prefix()` | Varchar | A prefix of a street, e.g. North or Lake. |
+| `fakeit_address_street_name()` | Varchar | The name of a street, e.g. Pine or Creek. |
+| `fakeit_address_street_suffix()` | Varchar | A suffix of a street in lowercase, e.g. ville or town. |
 | `fakeit_address_city()` | Varchar | A city. |
 | `fakeit_address_state()` | Varchar | A state of the United States, e.g. Ohio. |
 | `fakeit_address_state_abr()` | Varchar | The abbreviation of a state of the United States, e.g. OH. |
@@ -97,6 +101,12 @@ All but two take no arguments. They return a value for every row, never NULL.
 | --- | --- | --- |
 | `fakeit_beer_name()` | Varchar | The name of a beer. |
 | `fakeit_beer_style()` | Varchar | A style of beer. |
+| `fakeit_beer_hop()` | Varchar | A variety of hops. |
+| `fakeit_beer_yeast()` | Varchar | A yeast of beer. |
+| `fakeit_beer_malt()` | Varchar | A malt. |
+| `fakeit_beer_ibu()` | Varchar | The bitterness of a beer, from 10 to 99, e.g. 42 IBU. |
+| `fakeit_beer_alcohol()` | Varchar | An alcohol content in percent, from about 1.7 to 7.7: fakeit divides 2 to 9 by 1.16, e.g. 3.4348493 %. |
+| `fakeit_beer_blg()` | Varchar | A gravity in degrees Balling, from about 4.3 to 16.3: fakeit divides 5 to 19 by 1.16, e.g. 12.021973°Blg. |
 
 #### Color
 
@@ -145,6 +155,11 @@ All but two take no arguments. They return a value for every row, never NULL.
 | Function | Type | |
 | --- | --- | --- |
 | `fakeit_hacker_phrase()` | Varchar | A phrase of hacker jargon. |
+| `fakeit_hacker_abbreviation()` | Varchar | An abbreviation of hacker jargon, e.g. TCP. |
+| `fakeit_hacker_adjective()` | Varchar | An adjective of hacker jargon. |
+| `fakeit_hacker_noun()` | Varchar | A noun of hacker jargon. |
+| `fakeit_hacker_verb()` | Varchar | A verb of hacker jargon. |
+| `fakeit_hacker_ingverb()` | Varchar | A verb of hacker jargon in the -ing form. |
 
 #### Hipster
 
@@ -222,6 +237,10 @@ All but two take no arguments. They return a value for every row, never NULL.
 | `fakeit_user_agent_firefox()` | Varchar | A user agent of Firefox. |
 | `fakeit_user_agent_safari()` | Varchar | A user agent of Safari. |
 | `fakeit_user_agent_opera()` | Varchar | A user agent of Opera. |
+| `fakeit_user_agent_random_platform()` | Varchar | The platform token of Linux or macOS, as fakeit draws it: never Windows, and the same platform for long runs of rows. |
+| `fakeit_user_agent_linux_platform_token()` | Varchar | The platform token of Linux in a user agent, e.g. X11; Linux x86_64. |
+| `fakeit_user_agent_mac_platform_token()` | Varchar | The platform token of macOS in a user agent, e.g. Macintosh; Intel Mac OS X 10_7_3. |
+| `fakeit_user_agent_windows_platform_token()` | Varchar | The platform token of Windows in a user agent, e.g. Windows NT 6.1. |
 
 #### Vehicle
 
@@ -242,6 +261,12 @@ All but two take no arguments. They return a value for every row, never NULL.
 | `fakeit_words_paragraph()` | Varchar | Three paragraphs of five sentences of ten words, joined with spaces. |
 | `fakeit_words_question()` | Varchar | A question of 3 to 9 words. |
 | `fakeit_words_quote()` | Varchar | A quote of 3 to 9 words in double quotes, then - and a name. |
+
+#### Generator
+
+| Function | Type | |
+| --- | --- | --- |
+| `fakeit_generator_generate()` | Varchar | A space: DuckDB's extension gives fakeit the template `{firstname} {lastname}`, whose tags fakeit does not know and leaves out. |
 
 #### Boolean
 
@@ -292,18 +317,6 @@ The values cannot be repeated: DuckDB's extension has no seed, and neither has t
 
 ## Differences from DuckDB
 
-- **20 functions are left out.** The manifest had at most 100 functions when the extension was ported, a limit that
-  the SDK has dropped since. Those left out are mostly parts of the values of others, or narrow:
-  - `fakeit_address_street_number`, `fakeit_address_street_prefix`, `fakeit_address_street_name` and
-    `fakeit_address_street_suffix`: the parts of `fakeit_address_street()`
-  - `fakeit_hacker_abbreviation`, `fakeit_hacker_adjective`, `fakeit_hacker_noun`, `fakeit_hacker_verb` and
-    `fakeit_hacker_ingverb`: the words of `fakeit_hacker_phrase()`
-  - `fakeit_user_agent_random_platform`, `fakeit_user_agent_linux_platform_token`,
-    `fakeit_user_agent_mac_platform_token` and `fakeit_user_agent_windows_platform_token`: the parts of the user agents
-  - `fakeit_beer_hop`, `fakeit_beer_yeast`, `fakeit_beer_malt`, `fakeit_beer_ibu`, `fakeit_beer_alcohol` and
-    `fakeit_beer_blg`: the ingredients and measures of beers
-  - `fakeit_generator_generate`: a first and a last name, the template that DuckDB's extension fixes, like
-    `fakeit_name_full()`
 - **Volatility.** DuckDB's extension declares its functions volatile, so DuckDB calls them for every row. A manifest
   cannot say so: the host decides. A host that evaluates a call without arguments once per query would give every row
   the same value.
