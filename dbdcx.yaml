@@ -6,9 +6,9 @@ description: >
   Every call gives a new value. The values come from the Rust crate fakeit.
 version: 0.0.1
 logo:
-  light_theme: logo.svg
-  dark_theme: logo-dark.svg
-  monochrome: logo-monochrome.svg
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
 
 functions:
   - name: fakeit_address_street
