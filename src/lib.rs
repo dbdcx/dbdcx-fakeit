@@ -14,10 +14,12 @@ use std::marker::PhantomData;
 use std::sync::Arc;
 
 use dbdcx::Error;
-use dbdcx::arrow_array::{ArrayRef, Float64Array, RecordBatch};
+use dbdcx::arrow_array::{ArrayRef, Float64Array};
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_schema::DataType;
-use dbdcx::functions::{Description, HostContext, Metadata, Reporter, ScalarFunction};
+use dbdcx::functions::{
+    Description, HostContext, Metadata, ScalarFunction, ScalarRunContext, ScalarWork, ScalarWorker,
+};
 
 use arguments::Number;
 use functions::*;
@@ -32,27 +34,26 @@ pub trait Generator: 'static {
     fn generate(rows: usize, random: &mut Random) -> ArrayRef;
 }
 
-/// The evaluator of a function without arguments.
-pub struct Generated<G> {
-    random: Random,
-    generator: PhantomData<G>,
-}
+/// A scalar function without arguments.
+pub struct Generated<G>(PhantomData<G>);
 
 impl<G: Generator> ScalarFunction for Generated<G> {
     async fn describe_call(_: &Metadata, _: &HostContext) -> Result<Description, Error> {
         Description::scalar(G::TYPE)
     }
 
-    async fn prepare_evaluator(_: &Metadata, _: &Buffer, _: &HostContext) -> Result<Self, Error> {
-        Ok(Self {
-            random: Random::new(),
-            generator: PhantomData,
-        })
+    async fn run(_: &Metadata, cx: &mut ScalarRunContext<'_>) -> Result<(), Error> {
+        cx.yield_work(ScalarWork::new(generate::<G>)).await?;
+        Ok(())
     }
+}
 
-    async fn evaluate(&mut self, batch: &RecordBatch, _: &mut Reporter) -> Result<ArrayRef, Error> {
-        Ok(G::generate(batch.num_rows(), &mut self.random))
-    }
+async fn generate<G: Generator>(_: &Buffer, worker: &mut ScalarWorker<'_>) -> Result<Vec<u8>, Error> {
+    let mut random = Random::new();
+    worker
+        .map_batches(async |batch, _| Ok(G::generate(batch.num_rows(), &mut random)))
+        .await?;
+    Ok(Vec::new())
 }
 
 /// A coordinate between bounds, `(min, max)` in degrees.
@@ -101,49 +102,45 @@ fn coordinate<R: Range>(min: f64, max: f64) -> Result<f64, Error> {
     Ok(f64::from(R::generate(min, max)))
 }
 
-/// The evaluator of a function with bounds.
-pub struct InRange<R> {
-    min: Number,
-    max: Number,
-    random: Random,
-    range: PhantomData<R>,
-}
+/// A scalar function with bounds.
+pub struct InRange<R>(PhantomData<R>);
 
-impl<R: Range> InRange<R> {
-    /// min and max, doubles as the manifest declares them
-    fn bounds(metadata: &Metadata) -> Result<[Number; 2], Error> {
-        Ok([Number::new(metadata, 0)?, Number::new(metadata, 1)?])
-    }
+/// min and max, doubles as the manifest declares them
+fn bounds(metadata: &Metadata) -> Result<[Number; 2], Error> {
+    Ok([Number::new(metadata, 0)?, Number::new(metadata, 1)?])
 }
 
 impl<R: Range> ScalarFunction for InRange<R> {
     async fn describe_call(metadata: &Metadata, _: &HostContext) -> Result<Description, Error> {
-        Self::bounds(metadata)?;
+        bounds(metadata)?;
         Description::scalar(DataType::Float64)
     }
 
-    async fn prepare_evaluator(metadata: &Metadata, _: &Buffer, _: &HostContext) -> Result<Self, Error> {
-        let [min, max] = Self::bounds(metadata)?;
-        Ok(Self {
-            min,
-            max,
-            random: Random::new(),
-            range: PhantomData,
-        })
+    async fn run(metadata: &Metadata, cx: &mut ScalarRunContext<'_>) -> Result<(), Error> {
+        cx.yield_work(ScalarWork::new(generate_in_range::<R>).constant_state(metadata.bytes()))
+            .await?;
+        Ok(())
     }
+}
 
-    async fn evaluate(&mut self, batch: &RecordBatch, _: &mut Reporter) -> Result<ArrayRef, Error> {
-        let (min, max) = (self.min.values(batch)?, self.max.values(batch)?);
-        let bounds = min.into_iter().zip(max);
-        let values = self.random.with(|_| {
-            let value = |bounds| match bounds {
-                (Some(min), Some(max)) => coordinate::<R>(min, max).map(Some),
-                _ => Ok(None),
-            };
-            bounds.map(value).collect::<Result<Vec<_>, _>>()
-        })?;
-        Ok(Arc::new(Float64Array::from(values)))
-    }
+async fn generate_in_range<R: Range>(state: &Buffer, worker: &mut ScalarWorker<'_>) -> Result<Vec<u8>, Error> {
+    let metadata = Metadata::parse(state.to_vec())?;
+    let [min, max] = bounds(&metadata)?;
+    let mut random = Random::new();
+    worker
+        .map_batches(async |batch, _| {
+            let bounds = min.values(batch)?.into_iter().zip(max.values(batch)?);
+            let values = random.with(|_| {
+                let value = |bounds| match bounds {
+                    (Some(min), Some(max)) => coordinate::<R>(min, max).map(Some),
+                    _ => Ok(None),
+                };
+                bounds.map(value).collect::<Result<Vec<_>, _>>()
+            })?;
+            Ok(Arc::new(Float64Array::from(values)) as ArrayRef)
+        })
+        .await?;
+    Ok(Vec::new())
 }
 
 dbdcx::export! {
