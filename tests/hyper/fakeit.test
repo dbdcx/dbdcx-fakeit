@@ -1,0 +1,18 @@
+query tsv NNN
+SELECT count(*), count(DISTINCT uuid), sum(CASE WHEN email LIKE '%@%.%' THEN 1 ELSE 0 END)
+FROM (
+  SELECT fakeit_uuid_v4() AS uuid, fakeit_contact_email() AS email
+  FROM generate_series(1, 5000)
+) AS t
+----
+5000	5000	5000
+
+# Constant bounds
+query tsv NN
+SELECT min(x) >= -20 AND max(x) <= 20, min(x) < max(x)
+FROM (
+  SELECT fakeit_address_latitude_in_range(-20, 20) AS x
+  FROM generate_series(1, 1000)
+) AS t
+----
+true	true
