@@ -4,7 +4,7 @@ description: >
   Generates fake data for tests, like the community extension fakeit of DuckDB: names, addresses, emails, companies,
   internet addresses, payment cards, dates, lorem ipsum and more, with scalar functions such as fakeit_name_full().
   Every call gives a new value. The values come from the Rust crate fakeit.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
