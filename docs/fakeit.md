@@ -338,6 +338,8 @@ bazel test //...
   bounds as constants, columns and NULL, and that bounds of text are rejected.
 - `browser_test_chromium`, `browser_test_firefox` and `browser_test_webkit` run functions with and without arguments
   in browsers, on rows of arguments, and check what their values look like, the bounds of every row and NULL.
+- `hyper_test_chromium` runs SQL on the extension in Hyper ([tests/hyper.mjs](../tests/hyper.mjs)), with the hyperdb-wasm
+  of the SDK.
 
 `bazel run @dbdcx//bazel:rustfmt` formats the code.
 
