@@ -97,8 +97,10 @@ functions:
     parameters:
       - name: min
         type: double
+        description: The smallest coordinate in degrees.
       - name: max
         type: double
+        description: The largest coordinate in degrees.
     returns: double
 
   - name: fakeit_address_longitude_in_range
@@ -110,8 +112,10 @@ functions:
     parameters:
       - name: min
         type: double
+        description: The smallest coordinate in degrees.
       - name: max
         type: double
+        description: The largest coordinate in degrees.
     returns: double
 
   - name: fakeit_name_first
